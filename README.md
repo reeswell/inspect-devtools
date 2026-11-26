@@ -2,11 +2,26 @@
 
 [中文文档](./README.zh-CN.md)
 
-Inspect Devtools is a modern developer tool for inspecting frontend components and locating their source files directly from the browser. Click or marquee-select any rendered element to highlight its component boundary, copy its source reference, jump to the exact line and column in your local editor, and generate **rich structured AI prompt context** and **smart component screenshots**.
+[![npm version](https://img.shields.io/npm/v/@inspect-devtools/core?color=blue)](https://www.npmjs.com/package/@inspect-devtools/core)
+[![license](https://img.shields.io/npm/l/@inspect-devtools/core)](./LICENSE)
+[![frameworks](https://img.shields.io/badge/frameworks-React%20%7C%20Vue%203%20%7C%20Svelte%20%7C%20Next.js%20%7C%20Nuxt%203-10b981)](#installation--setup)
 
-Designed for rapid debugging, code review, issue filing, and seamless collaboration with AI coding assistants like **Cursor, Claude Code, and GitHub Copilot**.
+**Stop describing UI bugs to AI.** Click or marquee-select any element in your running app to highlight its component boundary, jump to the exact file, line, and column in your editor, or copy **structured AI context** (`@file:line:col` + component hierarchy + route) and **background-aware component screenshots** straight to **Cursor, Claude Code, and GitHub Copilot**.
 
 ![Inspect Devtools workflow](./docs/inspect-devtools.gif)
+
+---
+
+## ⚡ Why Inspect Devtools?
+
+| Capability | Inspect Devtools | Single-framework tools (e.g. `react-grab` / `click-to-component`) | Built-in Browser / IDE Inspectors |
+| :--- | :---: | :---: | :---: |
+| **React, Vue 3, Svelte, Next.js, Nuxt 3** | ✅ Unified | ❌ React-only | ⚠️ Partial / Varies |
+| **Vite, Webpack, Rspack, Rollup, Esbuild** | ✅ Via Unplugin | ❌ Bundler-specific | ⚠️ Limited |
+| **PS-style Marquee (`Shift` add / `Alt` subtract)** | ✅ Multi-select | ❌ Single element | ❌ Single element |
+| **Batch AI Context (`@file:line:col` + Hierarchy + Route)** | ✅ Single & Batch | ⚠️ Basic path | ❌ DOM / HTML only |
+| **Background-inherited Visual Crop PNG** | ✅ No dark-on-dark alpha | ❌ Not included | ⚠️ Raw screenshot |
+| **Monorepo Prefix (`copyMentionPrefix`)** | ✅ Built-in | ❌ Manual edit | ❌ N/A |
 
 ---
 
@@ -14,7 +29,7 @@ Designed for rapid debugging, code review, issue filing, and seamless collaborat
 
 - 🚀 **Full Major Framework Support**: First-class integration for **Next.js, Nuxt 3, React, Vue 3, and Svelte**.
 - 📦 **Universal Bundler Compatibility**: Powered by Unplugin, supporting **Vite, Webpack, Rollup, Esbuild, and Rspack**.
-- 🤖 **Rich AI Context Snapshot**: One-click generation of exact `@file:line:col` references, component hierarchy tree (`Hierarchy: App > DashboardPage`), and page route (`Route: /dashboard`) for instant AI understanding.
+- 🤖 **Rich AI Context Snapshot (Single & Batch)**: Press `Cmd+Alt+C` / `Ctrl+Alt+C` to copy `@file:line:col`, component hierarchy tree (`Hierarchy: App > DashboardPage`), and page route (`Route: /dashboard`) — works for both single clicks and multi-component marquee selections.
 - 📸 **Smart Visual Crop**: Capture component screenshots directly to your clipboard with automatic page background color inheritance, preventing dark-on-dark transparent image issues.
 - 🧭 **Component Hierarchy Breadcrumbs**: Interactive breadcrumb bar on the floating badge allows you to traverse and jump to parent components up the render tree.
 - 🎨 **Photoshop-Style Marquee Selection**: Multi-element marquee, `Shift+click/drag` to add, `Alt+click/drag` to subtract, and persistent selection states.
@@ -27,6 +42,8 @@ Designed for rapid debugging, code review, issue filing, and seamless collaborat
 Choose the package that fits your framework and bundler:
 
 ### 1. Next.js
+
+> Note: `@inspect-devtools/next` injects source metadata via a Webpack loader during development. If your Next.js dev script uses Turbopack, start dev mode with Webpack (e.g. `next dev --webpack`).
 
 ```bash
 pnpm add -D @inspect-devtools/next
@@ -211,7 +228,19 @@ Hierarchy: `App` > `HomePage` > `MetricCard`
 Route: /dashboard
 ```
 
-Paste directly into Cursor, Claude Code, or Copilot prompts so the AI immediately understands the component's exact physical code location and runtime tree position.
+When multiple components are selected via marquee or `Shift+click`, `Cmd+Alt+C` deduplicates and batches all selected components with one shared route:
+
+```text
+@/Users/project/src/components/HeaderBar.tsx:8:2
+Hierarchy: `App` > `HeaderBar`
+
+@/Users/project/src/components/MetricCard.tsx:24:5
+Hierarchy: `App` > `DashboardPage` > `MetricCard`
+
+Route: /dashboard
+```
+
+Paste directly into Cursor, Claude Code, or Copilot prompts so the AI immediately understands every target component's exact file location and runtime tree position.
 
 ---
 

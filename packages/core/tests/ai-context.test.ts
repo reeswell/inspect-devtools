@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   createAIContextSnapshot,
+  deduplicateAIContextSnapshots,
   formatAIContextMarkdown,
+  formatBatchAIContextMarkdown,
   formatHierarchyChain,
 } from '../src/ai-context'
 import type { ComponentAIContextSnapshot, GrabSelection } from '../src/types'
@@ -72,5 +74,54 @@ describe('formatAIContextMarkdown', () => {
 
     const md = formatAIContextMarkdown(snapshot)
     expect(md).toBe('<UnknownButton />\nRoute: /')
+  })
+})
+
+describe('formatBatchAIContextMarkdown', () => {
+  it('returns empty string for empty list', () => {
+    expect(formatBatchAIContextMarkdown([])).toBe('')
+  })
+
+  it('delegates to single snapshot format when only one unique item exists', () => {
+    const snapshot: ComponentAIContextSnapshot = {
+      componentName: 'MetricCard',
+      filePath: 'src/components/MetricCard.tsx',
+      line: 12,
+      column: 4,
+      route: '/dashboard',
+      hierarchy: [{ componentName: 'App' }, { componentName: 'MetricCard' }],
+    }
+
+    expect(formatBatchAIContextMarkdown([snapshot, { ...snapshot }])).toBe(
+      '@src/components/MetricCard.tsx:12:4\nHierarchy: `App` > `MetricCard`\nRoute: /dashboard',
+    )
+    expect(deduplicateAIContextSnapshots([snapshot, { ...snapshot }])).toHaveLength(1)
+  })
+
+  it('formats multiple unique snapshots with one shared trailing route line', () => {
+    const snapshots: ComponentAIContextSnapshot[] = [
+      {
+        componentName: 'HeaderBar',
+        filePath: 'src/components/HeaderBar.tsx',
+        line: 8,
+        column: 2,
+        route: '/dashboard',
+        hierarchy: [{ componentName: 'App' }, { componentName: 'HeaderBar' }],
+      },
+      {
+        componentName: 'MetricCard',
+        filePath: 'src/components/MetricCard.tsx',
+        line: 24,
+        column: 5,
+        route: '/dashboard',
+        hierarchy: [{ componentName: 'App' }, { componentName: 'DashboardPage' }, { componentName: 'MetricCard' }],
+      },
+    ]
+
+    expect(formatBatchAIContextMarkdown(snapshots)).toBe([
+      '@src/components/HeaderBar.tsx:8:2\nHierarchy: `App` > `HeaderBar`',
+      '@src/components/MetricCard.tsx:24:5\nHierarchy: `App` > `DashboardPage` > `MetricCard`',
+      'Route: /dashboard',
+    ].join('\n\n'))
   })
 })

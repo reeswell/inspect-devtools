@@ -15,7 +15,10 @@
     "vite",
     "devtools",
     "inspector",
-    "source-location"
+    "source-location",
+    "cursor",
+    "claude-code",
+    "ai-coding"
   ],
   "engines": {
     "node": ">=18"

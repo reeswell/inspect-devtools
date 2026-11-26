@@ -2,11 +2,26 @@
 
 [English](./README.md)
 
-Inspect Devtools 是一个现代化前端开发期审查与源码定位工具。在浏览器中直观选中任意页面元素，工具即可自动定位并高亮对应组件，一键在本地编辑器中定位到文件与行列号，并支持生成**结构化 AI 提示词上下文**与**智能组件截图**。
+[![npm version](https://img.shields.io/npm/v/@inspect-devtools/core?color=blue)](https://www.npmjs.com/package/@inspect-devtools/core)
+[![license](https://img.shields.io/npm/l/@inspect-devtools/core)](./LICENSE)
+[![frameworks](https://img.shields.io/badge/frameworks-React%20%7C%20Vue%203%20%7C%20Svelte%20%7C%20Next.js%20%7C%20Nuxt%203-10b981)](#安装与配置)
 
-专为日常开发调试、代码审查、问题汇报，以及与 **Cursor / Claude Code / GitHub Copilot** 等 AI 编程助手高效协同而设计。
+**别再靠文字向 AI 描述页面 Bug 了。** 在运行中的浏览器页面里直接点击或框选任意元素，即可高亮组件边界、一键跳转到编辑器精确行列，或直接复制**结构化 AI 上下文**（`@file:line:col` + 组件层级树 + 路由）和**自适应底色的组件截图**，无缝喂给 **Cursor、Claude Code 与 GitHub Copilot**。
 
 ![Inspect Devtools 使用流程](./docs/inspect-devtools.gif)
+
+---
+
+## ⚡ 为什么选择 Inspect Devtools？
+
+| 能力对比 | Inspect Devtools | 单框架定位工具（如 `react-grab` / `click-to-component`） | 浏览器 / IDE 自带审查 |
+| :--- | :---: | :---: | :---: |
+| **React / Vue 3 / Svelte / Next.js / Nuxt 3** | ✅ 全栈统一 | ❌ 仅限 React | ⚠️ 碎片化 |
+| **Vite / Webpack / Rspack / Rollup / Esbuild** | ✅ Unplugin 通用 | ❌ 绑定单一打包器 | ⚠️ 受限 |
+| **PS 级框选（`Shift` 加选 / `Alt` 减选）** | ✅ 支持多选 | ❌ 仅单点 | ❌ 仅单节点 |
+| **单选 & 批量 AI 上下文（`@file:line:col` + 层级 + 路由）** | ✅ 单/多选批量输出 | ⚠️ 基础路径 | ❌ 仅 DOM 片段 |
+| **继承真实底色的 Visual Crop 截图** | ✅ 杜绝透底黑图 | ❌ 无 | ⚠️ 原始截图 |
+| **Monorepo 路径前缀（`copyMentionPrefix`）** | ✅ 原生支持 | ❌ 需手动修改 | ❌ 无 |
 
 ---
 
@@ -14,7 +29,7 @@ Inspect Devtools 是一个现代化前端开发期审查与源码定位工具。
 
 - 🚀 **全主流框架支持**：深度集成 **Next.js、Nuxt 3、React、Vue 3、Svelte**。
 - 📦 **全打包器通用**：内置基于 Unplugin 的适配层，支持 **Vite、Webpack、Rollup、Esbuild、Rspack**。
-- 🤖 **AI 富上下文快照**：一键生成标准 `@file:line:col`、组件层级拓扑树 `Hierarchy: App > DashboardPage` 与当前路由 `Route: /dashboard`，助 AI 精准理解界面位置。
+- 🤖 **AI 富上下文快照（支持单选与框选批量）**：按 `Cmd+Alt+C` / `Ctrl+Alt+C` 一键生成标准 `@file:line:col`、组件层级拓扑树 `Hierarchy: App > DashboardPage` 与当前路由 `Route: /dashboard`，多选组件时自动去重并批量输出。
 - 📸 **智能组件截图（Visual Crop）**：一键截取组件图片至剪贴板，自动递归继承页面真实环境底色，杜绝透底黑图，直推给多模态 AI。
 - 🧭 **组件层级面包屑（Breadcrumbs）**：浮动悬浮条支持交互式向上溯源父级组件，支持一键点击跨级跳转。
 - 🎨 **Photoshop 级选区体验**：支持矩形框选、`Shift+点击/拖拽`加选、`Alt+点击/拖拽`减选、选区常驻预览。
@@ -27,6 +42,8 @@ Inspect Devtools 是一个现代化前端开发期审查与源码定位工具。
 根据您的技术栈选择对应的适配包：
 
 ### 1. Next.js
+
+> 提示：`@inspect-devtools/next` 在开发期通过 Webpack Loader 注入源码位置元数据。若项目默认或手动开启了 Turbopack，请使用 Webpack 模式启动开发服务（如 `next dev --webpack`）。
 
 ```bash
 pnpm add -D @inspect-devtools/next
@@ -211,7 +228,19 @@ Hierarchy: `App` > `HomePage` > `MetricCard`
 Route: /dashboard
 ```
 
-直接粘贴给 Cursor、Claude Code、GitHub Copilot 等，模型即可瞬间理解具体组件在整棵视图树中的物理定位与运行时位置。
+当通过矩形框选或 `Shift+点击` 选中多个组件时，按 `Cmd+Alt+C` 会自动去重并批量输出所有选中组件与共享路由：
+
+```text
+@/Users/project/src/components/HeaderBar.tsx:8:2
+Hierarchy: `App` > `HeaderBar`
+
+@/Users/project/src/components/MetricCard.tsx:24:5
+Hierarchy: `App` > `DashboardPage` > `MetricCard`
+
+Route: /dashboard
+```
+
+直接粘贴给 Cursor、Claude Code、GitHub Copilot 等，模型即可瞬间理解所有目标组件在代码库中的物理定位与运行时层级。
 
 ---
 

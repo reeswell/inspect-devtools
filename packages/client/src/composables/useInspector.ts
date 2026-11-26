@@ -3,6 +3,7 @@ import type { ClientInspectDevtoolsOptions, GrabSelection } from '@inspect-devto
 import {
   createAIContextSnapshot,
   createGrabSelection,
+  deduplicateAIContextSnapshots,
   getComponentRootElements,
   getEventTargetElement,
   getReactDebugSource,
@@ -317,23 +318,46 @@ export const useInspector = (
     }
   }
 
+  const buildAIContextSnapshot = (element: Element, targetSelection: GrabSelection) => {
+    const mention = formatSelectionLocation(
+      targetSelection,
+      'mention',
+      clientOptions.projectRoot,
+      false,
+      clientOptions.copyMentionPrefix,
+      clientOptions.sourceRoot,
+    )
+    return createAIContextSnapshot(element, {
+      ...targetSelection,
+      filePath: mention?.startsWith('@') ? mention.slice(1) : targetSelection.filePath,
+    })
+  }
+
   const copyCurrentAIContext = async () => {
-    const element = selectedElements.value[0] ?? hoveredElement.value ?? null
-    const currentSelection = activeSelection.value
-    if (!element || !currentSelection) {
+    const entries = selections.value.length > 1
+      ? getEntries().filter((entry): entry is { element: Element, selection: GrabSelection } => entry.element instanceof Element)
+      : (hoverSelection.value && hoveredElement.value
+          ? [{ element: hoveredElement.value, selection: hoverSelection.value }]
+          : (selectedElements.value[0] && activeSelection.value
+              ? [{ element: selectedElements.value[0], selection: activeSelection.value }]
+              : []))
+
+    if (!entries.length) {
       showError('No element selected for AI context')
       return
     }
 
     showError('')
     try {
-      const mention = formatSelectionLocation(currentSelection, 'mention', clientOptions.projectRoot, false, clientOptions.copyMentionPrefix, clientOptions.sourceRoot)
-      const snapshot = createAIContextSnapshot(element, {
-        ...currentSelection,
-        filePath: mention?.startsWith('@') ? mention.slice(1) : currentSelection.filePath,
-      })
-      await copyAIContext(snapshot)
-      showFeedback('Copied rich AI context')
+      const snapshots = deduplicateAIContextSnapshots(
+        entries.map(entry => buildAIContextSnapshot(entry.element, entry.selection)),
+      )
+      await copyAIContext(snapshots)
+      showFeedback(
+        snapshots.length > 1
+          ? `Copied AI context for ${snapshots.length} components`
+          : 'Copied rich AI context',
+      )
     }
     catch (error) {
       showFeedback('')

@@ -1103,5 +1103,49 @@ describe('useInspector', () => {
       inspector.dispose()
     })
   })
+
+  describe('batch AI context copy', () => {
+    it('copies deduplicated batch AI context when multiple components are selected', async () => {
+      const writeText = stubClipboard()
+      document.body.innerHTML = `
+        <div id="app" data-inspect-devtools-source="/project/src/App.tsx:1:1" data-inspect-devtools-component="App">
+          <button id="btn-a" data-inspect-devtools-source="/project/src/ButtonA.tsx:10:3" data-inspect-devtools-component="ButtonA">A</button>
+          <button id="btn-b" data-inspect-devtools-source="/project/src/ButtonB.tsx:22:5" data-inspect-devtools-component="ButtonB">B</button>
+        </div>
+      `
+      stubRects({
+        '#app': { left: 0, top: 0, width: 300, height: 200 },
+        '#btn-a': { left: 10, top: 10, width: 80, height: 30 },
+        '#btn-b': { left: 100, top: 10, width: 80, height: 30 },
+      })
+
+      const inspector = useInspector(createClientOptions({
+        framework: 'react',
+        openOnClick: false,
+      }))
+      inspector.startInspecting()
+
+      const btnA = document.querySelector('#btn-a')!
+      const btnB = document.querySelector('#btn-b')!
+
+      btnA.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      await new Promise(resolve => setTimeout(resolve, 0))
+
+      btnB.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: true }))
+      await new Promise(resolve => setTimeout(resolve, 0))
+
+      writeText.mockClear()
+      await inspector.copyCurrentAIContext()
+
+      expect(writeText).toHaveBeenCalledWith([
+        '@src/ButtonA.tsx:10:3\nHierarchy: `App` > `ButtonA`',
+        '@src/ButtonB.tsx:22:5\nHierarchy: `App` > `ButtonB`',
+        'Route: /',
+      ].join('\n\n'))
+      expect(inspector.feedback.value).toBe('Copied AI context for 2 components')
+
+      inspector.dispose()
+    })
+  })
 })
 

@@ -6,7 +6,9 @@ export * from './protocol.ts'
 export * from './types.ts'
 export {
   createAIContextSnapshot,
+  deduplicateAIContextSnapshots,
   formatAIContextMarkdown,
+  formatBatchAIContextMarkdown,
 } from './ai-context.ts'
 
 interface ReactDebugSource {

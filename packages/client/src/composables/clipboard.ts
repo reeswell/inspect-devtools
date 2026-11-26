@@ -1,5 +1,5 @@
 import type { ComponentAIContextSnapshot, GrabSelection } from '@inspect-devtools/core'
-import { formatAIContextMarkdown } from '@inspect-devtools/core/browser'
+import { formatAIContextMarkdown, formatBatchAIContextMarkdown } from '@inspect-devtools/core/browser'
 
 export const formatSourceLabel = (selection: GrabSelection): string => {
   const componentPrefix = selection.componentName ? `<${selection.componentName}> ` : ''
@@ -43,8 +43,14 @@ export const copyText = async (text: string): Promise<void> => {
   }
 }
 
-export const copyAIContext = async (snapshot: ComponentAIContextSnapshot): Promise<void> => {
-  const markdown = formatAIContextMarkdown(snapshot)
+export const copyAIContext = async (
+  snapshotOrSnapshots: ComponentAIContextSnapshot | ComponentAIContextSnapshot[],
+): Promise<void> => {
+  const markdown = Array.isArray(snapshotOrSnapshots)
+    ? formatBatchAIContextMarkdown(snapshotOrSnapshots)
+    : formatAIContextMarkdown(snapshotOrSnapshots)
+  if (!markdown)
+    return
   await copyText(markdown)
 }
 
