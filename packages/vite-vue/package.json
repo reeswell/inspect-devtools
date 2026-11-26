@@ -1,6 +1,6 @@
 {
   "name": "@inspect-devtools/vite-vue",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Vite source inspector for Vue applications.",
   "license": "MIT",
   "repository": {
