@@ -1,6 +1,6 @@
 {
   "name": "@inspect-devtools/nuxt",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Nuxt module for inspect-devtools.",
   "license": "MIT",
   "repository": {
