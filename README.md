@@ -5,6 +5,9 @@
 [![npm version](https://img.shields.io/npm/v/@inspect-devtools/core?color=blue)](https://www.npmjs.com/package/@inspect-devtools/core)
 [![license](https://img.shields.io/npm/l/@inspect-devtools/core)](./LICENSE)
 [![frameworks](https://img.shields.io/badge/frameworks-React%20%7C%20Vue%203%20%7C%20Svelte%20%7C%20Next.js%20%7C%20Nuxt%203-10b981)](#installation--setup)
+[![live demo](https://img.shields.io/badge/Live%20Demo-Try%20Now-0ea5e9)](https://inspect-devtools-demo.vercel.app)
+
+> **Try it in 10 seconds without installing anything:** **[Live Interactive Sandbox (Vercel)](https://inspect-devtools-demo.vercel.app)** · **[Mirror (Cloudflare Pages)](https://inspect-devtools-demo.pages.dev)**
 
 **Stop describing UI bugs to AI.** Click or marquee-select any element in your running app to highlight its component boundary, jump to the exact file, line, and column in your editor, or copy **structured AI context** (`@file:line:col` + component hierarchy + route) and **background-aware component screenshots** straight to **Cursor, Claude Code, and GitHub Copilot**.
 

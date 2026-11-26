@@ -5,6 +5,9 @@
 [![npm version](https://img.shields.io/npm/v/@inspect-devtools/core?color=blue)](https://www.npmjs.com/package/@inspect-devtools/core)
 [![license](https://img.shields.io/npm/l/@inspect-devtools/core)](./LICENSE)
 [![frameworks](https://img.shields.io/badge/frameworks-React%20%7C%20Vue%203%20%7C%20Svelte%20%7C%20Next.js%20%7C%20Nuxt%203-10b981)](#安装与配置)
+[![live demo](https://img.shields.io/badge/在线体验-无需安装-0ea5e9)](https://inspect-devtools-demo.vercel.app/?lang=zh)
+
+> **无需安装，打开浏览器立即试玩：** **[在线交互沙盒 (Vercel)](https://inspect-devtools-demo.vercel.app/?lang=zh)** · **[国内加速镜像 (Cloudflare Pages)](https://inspect-devtools-demo.pages.dev/?lang=zh)**
 
 **别再靠文字向 AI 描述页面 Bug 了。** 在运行中的浏览器页面里直接点击或框选任意元素，即可高亮组件边界、一键跳转到编辑器精确行列，或直接复制**结构化 AI 上下文**（`@file:line:col` + 组件层级树 + 路由）和**自适应底色的组件截图**，无缝喂给 **Cursor、Claude Code 与 GitHub Copilot**。
 
