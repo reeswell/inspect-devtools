@@ -5,7 +5,6 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev --port 5181",
-    "postinstall": "nuxt prepare",
     "test": "vitest run --passWithNoTests",
     "typecheck": "nuxt prepare && vue-tsc --noEmit"
   },
